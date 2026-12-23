@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>다이노 펫 — Google AI Studio(Gemini)로 만든 픽셀아트 공룡 다마고치 키우기 게임</title>
+<meta name="description" content="알에서 깨어난 아기 공룡을 먹이고, 씻기고, 재우고, 옷을 입히며 키우는 픽셀아트 다마고치 웹 게임. Gemini가 공룡의 대답과 그림일기를 쓰고, 말로 설명한 옷을 픽셀 스프라이트로 디자인해 줍니다. 무료, 설치 없음, 한국어/영어.">
+<meta name="keywords" content="다이노 펫, 공룡 다마고치, 다마고치 게임, 펫 키우기, 픽셀아트, 웹 게임, Google AI Studio, Gemini API, AI 게임, virtual pet, tamagotchi, dino">
+<link rel="canonical" href="https://djai32521.github.io/Dino_Pal/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="다이노 펫 — 픽셀아트 공룡 다마고치 키우기">
+<meta property="og:description" content="아기 공룡을 키우고 옷을 입혀 보세요. Gemini가 대화·그림일기·픽셀 옷 디자인을 해 줍니다.">
+<meta property="og:url" content="https://djai32521.github.io/Dino_Pal/">
+<meta property="og:image" content="https://djai32521.github.io/Dino_Pal/og.png">
+<meta name="theme-color" content="#7fd8a6">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦖</text></svg>">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"VideoGame","name":"다이노 펫 (Dino Pal)","url":"https://djai32521.github.io/Dino_Pal/","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":["ko","en"],"genre":"Virtual pet","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"description":"픽셀아트 공룡 다마고치 웹 게임. Google AI Studio의 Gemini API가 공룡의 대화, 그림일기, 픽셀 옷 스프라이트를 생성합니다."}
+</script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">🦖</span><div><b data-i18n="appName">다이노 펫</b><small data-i18n="tagline">Google AI Studio · Gemini로 만든 공룡 다마고치</small></div></div>
+  <div class="tools">
+    <span id="demoBadge" class="badge" hidden>DEMO</span>
+    <button id="soundBtn" class="ghost icon" aria-label="sound">🔊</button>
+    <button id="langBtn" class="ghost" aria-label="language">EN</button>
+    <button id="keyBtn" class="ghost" data-i18n="apiKey">API 키</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="stageCol">
+    <div class="stageBox" id="stageBox">
+      <canvas id="stage" width="192" height="144" aria-label="pet room"></canvas>
+      <div id="bubble" class="bubble" hidden></div>
+      <div id="gameHud" class="ghud" hidden><span>🍓 <b id="gScore">0</b></span><span>⏱ <b id="gTime">25</b></span></div>
+      <div id="stageMsg" class="smsg" hidden></div>
+      <div id="foodMenu" class="foodmenu" hidden>
+        <button data-food="berry">🍓<span data-i18n="fBerry">딸기</span></button>
+        <button data-food="meat">🍖<span data-i18n="fMeat">고기</span></button>
+        <button data-food="cake">🍰<span data-i18n="fCake">케이크</span></button>
+      </div>
+    </div>
+    <div class="actions" id="actions">
+      <button data-act="feed"><i>🍖</i><span data-i18n="aFeed">밥 주기</span></button>
+      <button data-act="play"><i>🍓</i><span data-i18n="aPlay">열매 받기</span></button>
+      <button data-act="bath"><i>🛁</i><span data-i18n="aBath">목욕</span></button>
+      <button data-act="sleep"><i>💤</i><span id="sleepLbl" data-i18n="aSleep">재우기</span></button>
+    </div>
+    <div class="ctrlHint" id="ctrlHint" data-i18n="hintRoom">공룡을 클릭하면 쓰다듬어요 · 단축키 F 밥 · P 놀기 · B 목욕 · S 잠</div>
+  </section>
+
+  <aside class="side">
+    <div class="card petCard">
+      <div class="petHead"><h2 id="petName">보리</h2><span id="stageChip" class="chip">아기</span><span id="lvChip" class="chip lv">Lv.1</span></div>
+      <div class="xp"><i id="xpBar"></i><small id="xpTxt"></small></div>
+      <div class="stats">
+        <div class="st" data-k="hunger"><span>🍖 <b data-i18n="sHunger">배부름</b></span><div class="bar"><i></i></div></div>
+        <div class="st" data-k="happy"><span>💗 <b data-i18n="sHappy">행복</b></span><div class="bar"><i></i></div></div>
+        <div class="st" data-k="energy"><span>⚡ <b data-i18n="sEnergy">기운</b></span><div class="bar"><i></i></div></div>
+        <div class="st" data-k="clean"><span>🫧 <b data-i18n="sClean">청결</b></span><div class="bar"><i></i></div></div>
+      </div>
+      <div class="mood" id="moodTxt"></div>
+    </div>
+
+    <div class="card tabs">
+      <nav class="tabbar">
+        <button data-tab="chat" class="on" data-i18n="tChat">💬 대화</button>
+        <button data-tab="ward" data-i18n="tWard">👗 옷장</button>
+        <button data-tab="diary" data-i18n="tDiary">📔 그림일기</button>
+      </nav>
+      <div class="pane" data-pane="chat">
+        <div id="chatLog" class="chatlog"></div>
+        <form id="chatForm" class="inrow"><input id="chatIn" maxlength="120" autocomplete="off" data-i18n-ph="chatPh" placeholder="공룡에게 말을 걸어 보세요"><button class="primary" data-i18n="send">보내기</button></form>
+        <div class="chips" id="chatChips"></div>
+      </div>
+      <div class="pane" data-pane="ward" hidden>
+        <div class="slotbar" id="slotBar">
+          <button data-slot="all" class="on" data-i18n="slAll">전체</button><button data-slot="head" data-i18n="slHead">머리</button><button data-slot="face" data-i18n="slFace">얼굴</button><button data-slot="neck" data-i18n="slNeck">목</button>
+        </div>
+        <div id="wardGrid" class="wardgrid"></div>
+        <form id="designForm" class="inrow"><input id="designIn" maxlength="60" autocomplete="off" data-i18n-ph="designPh" placeholder="예: 무지개 마법사 모자"><button class="primary" id="designBtn" data-i18n="design">✨ AI 디자인</button></form>
+        <small class="muted" data-i18n="designHelp">말로 설명하면 Gemini가 픽셀 스프라이트(팔레트 + 픽셀 행)를 JSON으로 그려 줍니다.</small>
+      </div>
+      <div class="pane" data-pane="diary" hidden>
+        <button id="diaryBtn" class="primary wide" data-i18n="writeDiary">✍️ 오늘의 그림일기 쓰기</button>
+        <div id="diaryList" class="diary"></div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<footer class="foot">
+  <span data-i18n="foot">API 키는 이 브라우저(localStorage)에만 저장되며 Google Gemini API 외 어디에도 전송되지 않습니다.</span>
+  <a href="https://github.com/djai32521/Dino_Pal" target="_blank" rel="noopener">GitHub</a>
+</footer>
+
+<section id="newScr" class="overlay" hidden>
+  <div class="panel">
+    <div class="kick" data-i18n="kick">AI STUDIO 게임 · 픽셀아트 공룡 다마고치</div>
+    <h1 data-i18n="heroTitle">작은 알 하나가<br><em>도착했어요!</em></h1>
+    <p class="muted" data-i18n="heroSub">알을 깨워 아기 공룡을 키워 보세요. 밥을 주고, 씻기고, 재우고, 옷을 입히면 어린이 → 어른 공룡으로 자라요. 대화와 그림일기, 옷 디자인은 Gemini가 도와줍니다.</p>
+    <label class="field"><span data-i18n="nameLbl">이름</span><input id="nameIn" maxlength="10" autocomplete="off" data-i18n-ph="namePh" placeholder="보리"></label>
+    <div class="field"><span data-i18n="colorLbl">알 색깔</span><div id="swatches" class="swatches"></div></div>
+    <div class="row"><button id="adoptBtn" class="primary big" data-i18n="adopt">🥚 알 받기</button></div>
+    <ul class="howto">
+      <li data-i18n="how1">🥚 알을 5번 톡톡 두드리면 부화</li>
+      <li data-i18n="how2">🍖🛁💤 배부름·청결·기운을 채워 주기</li>
+      <li data-i18n="how3">🍓 열매 받기 놀이로 행복도 UP</li>
+      <li data-i18n="how4">✨ 말로 설명한 옷을 Gemini가 픽셀로 그려 줌</li>
+    </ul>
+  </div>
+</section>
+
+<dialog id="keyDlg">
+  <form method="dialog">
+    <h3 data-i18n="keyTitle">Gemini API 키 설정</h3>
+    <p class="muted" data-i18n="keyHelp">Google AI Studio(aistudio.google.com) → Get API key에서 무료로 발급받을 수 있습니다. 키가 없어도 펫 키우기는 그대로 할 수 있어요.</p>
+    <label>API Key<input id="keyIn" type="password" placeholder="AIza..." autocomplete="off"></label>
+    <label><span data-i18n="model">모델</span>
+      <select id="modelSel">
+        <option value="gemini-4-neon" data-i18n="mNeon">gemini-4-neon — 기본 · 빠름</option>
+        <option value="gemini-4-carbon" data-i18n="mCarbon">gemini-4-carbon — 최고 성능</option>
+        <option value="gemini-helium" data-i18n="mHelium">gemini-helium — 가벼움</option>
+        <option value="custom" data-i18n="mCustom">직접 입력…</option>
+      </select>
+    </label>
+    <input id="modelCustom" class="custom" placeholder="model id" hidden>
+    <div class="row end"><button value="cancel" class="ghost" data-i18n="cancel">취소</button><button id="keySave" value="ok" class="primary" data-i18n="save">저장</button></div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast"></div>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
