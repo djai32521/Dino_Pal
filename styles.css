@@ -116,3 +116,10 @@ dialog .custom{margin-top:-4px}
   .howto{grid-template-columns:1fr}
   .foot{font-size:10px;padding:5px 10px}.foot span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 }
+/* 휴대폰 가로: 방 전체가 보이고 버튼은 오른쪽에 */
+@media (orientation:landscape) and (max-height:500px) and (max-width:980px){
+  .top{padding:3px 10px}.foot{position:static}
+  .stageCol{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center}
+  .stageBox{width:auto;height:calc(100svh - 58px)}
+  .actions{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+}
